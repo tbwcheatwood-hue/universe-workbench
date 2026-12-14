@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "pinned": {
+    "created": "2026-12-14",
+    "note": "Offline starter pack. Every item carries its own access date, rights statement and content kind. High-resolution downloads are opt-in and are not part of this pack.",
+    "ephemeris": "JPL approximate planetary elements (1800-2050) and an abridged Meeus lunar theory, checked against four JPL Horizons vector samples stored in data/horizons/."
+  },
+  "objects": [
+    {
+      "id": "earth",
+      "name": "Earth",
+      "group": "Solar System",
+      "kind": "planet",
+      "summary": "Our home world and the calibration point for every distance in this workbench. The texture is a city-lights composite, not a live camera.",
+      "radius_km": 6371.0,
+      "color": "#4f8fdf",
+      "texture": "earth-night.jpg",
+      "facts": {
+        "Mean radius": "6,371.0 km (NASA fact sheet)",
+        "Rotation period": "23.9345 h",
+        "Atmosphere": "78% nitrogen, 21% oxygen",
+        "Orbit": "1.000 AU semi-major axis"
+      },
+      "unknown": [
+        "A real-time view of the night side. The bundled map is a 2012 composite."
+      ],
+      "items": [
+        {
+          "id": "S-EARTH-NIGHT",
+          "title": "Earth at Night (city-lights composite)",
+          "publisher": "NASA Earth Observatory / NOAA",
+          "url": "https://visibleearth.nasa.gov/images/79765/earth-at-night",
+          "accessed": "2026-12-14",
+          "kind": "observation",
+          "rights": "Public domain (NASA/NOAA)",
+          "asset": "earth-night.jpg",
+          "note": "Composite of Suomi NPP VIIRS data from 2012, with clouds removed. Not a single photograph and not live."
+        },
+        {
+          "id": "S-EARTH-FACT",
+          "title": "Earth Fact Sheet",
+          "publisher": "NASA Goddard Space Flight Center",
+          "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "accessed": "2026-12-14",
+          "kind": "measurement",
+          "rights": "Public domain (NASA)",
+          "note": "Radius, rotation period and atmosphere."
+        },
+        {
+          "id": "S-EARTH-EPHEM",
+          "title": "Approximate Positions of the Planets",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "accessed": "2026-12-14",
+          "kind": "ephemeris",
+          "rights": "Public domain (NASA/JPL)",
+          "note": "Keplerian elements, J2000 ecliptic, valid 1800-2050. Eight Horizons vectors (Earth and Moon, four epochs) are pinned for comparison. The Earth row is the Earth-Moon barycentre and is corrected to Earth's centre."
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "name": "Moon",
+      "group": "Solar System",
+      "kind": "moon",
+      "summary": "The Moon is 384,400 km away on average, about 30 Earth diameters. It keeps one face toward Earth and has almost no atmosphere.",
+      "radius_km": 1737.4,
+      "color": "#c9cfda",
+      "texture": "moon.jpg",
+      "facts": {
+        "Mean radius": "1,737.4 km",
+        "Mean distance": "384,400 km",
+        "Orbital period": "27.32 days",
+        "Obliquity to orbit": "6.68 deg"
+      },
+      "unknown": [
+        "The far side in this app uses the same static map; the map is a mosaic, not a current view."
+      ],
+      "items": [
+        {
+          "id": "S-MOON-MAP",
+          "title": "CGI Moon Kit: LRO colour map",
+          "publisher": "NASA Scientific Visualization Studio / LRO",
+          "url": "https://svs.gsfc.nasa.gov/4720",
+          "accessed": "2026-12-14",
+          "kind": "observation",
+          "rights": "Public domain (NASA)",
+          "asset": "moon.jpg",
+          "note": "Equirectangular global colour map with pole fills (1024x512). Not a near-side-only mosaic; no downsampling was needed for this file."
+        },
+        {
+          "id": "S-MOON-FACT",
+          "title": "Moon Fact Sheet",
+          "publisher": "NASA Goddard Space Flight Center",
+          "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "accessed": "2026-12-14",
+          "kind": "measurement",
+          "rights": "Public domain (NASA)"
+        },
+        {
+          "id": "S-MOON-EPHEM",
+          "title": "Lunar position model (abridged Meeus/ELP)",
+          "publisher": "Universe Workbench, using JPL approximate elements",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "accessed": "2026-12-14",
+          "kind": "ephemeris",
+          "rights": "Public domain element data; model code under the project licence",
+          "note": "Geocentric lunar theory with the main periodic terms. Checked against JPL Horizons: 167 km error at 2000-01-01, 111 km at 2026-01-01, 171 km at 1800 and 71 km at 2050."
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "group": "Solar System",
+      "kind": "star",
+      "summary": "A G2V star holding 99.86% of the Solar System's mass. The rendered surface is procedural plasma, not a photograph.",
+      "radius_km": 695700.0,
+      "color": "#ffbe65",
+      "facts": {
+        "Radius": "695,700 km",
+        "Mass": "1.989e30 kg",
+        "Surface temperature": "5,772 K",
+        "Spectral type": "G2V"
+      },
+      "unknown": [
+        "The procedural surface is an illustration. It does not represent the Sun at the simulation date."
+      ],
+      "items": [
+        {
+          "id": "S-SUN-FACT",
+          "title": "Sun Fact Sheet",
+          "publisher": "NASA Goddard Space Flight Center",
+          "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "accessed": "2026-12-14",
+          "kind": "measurement",
+          "rights": "Public domain (NASA)"
+        },
+        {
+          "id": "S-SUN-EPHEM",
+          "title": "Heliocentric origin of the export frame",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "accessed": "2026-12-14",
+          "kind": "ephemeris",
+          "rights": "Public domain (NASA/JPL)",
+          "note": "The Sun is the origin of the J2000 ecliptic frame used for all planet positions."
+        }
+      ]
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "group": "Solar System",
+      "kind": "planet",
+      "summary": "The smallest planet and the closest to the Sun. Its 88-day orbit is drawn from JPL's approximate elements.",
+      "radius_km": 2439.7,
+      "color": "#a6a0a5",
+      "facts": {"Mean radius": "2,439.7 km", "Orbital period": "87.97 days"},
+      "unknown": ["Surface appearance at the current date."],
+      "items": [
+        {"id": "S-MERCURY-FACT", "title": "Mercury Fact Sheet", "publisher": "NASA Goddard Space Flight Center", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html", "accessed": "2026-12-14", "kind": "measurement", "rights": "Public domain (NASA)"},
+        {"id": "S-MERCURY-EPHEM", "title": "JPL approximate planetary elements", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html", "accessed": "2026-12-14", "kind": "ephemeris", "rights": "Public domain (NASA/JPL)"}
+      ]
+    },
+    {
+      "id": "venus",
+      "name": "Venus",
+      "group": "Solar System",
+      "kind": "planet",
+      "summary": "A cloudy neighbour with a 225-day orbit. The rendered clouds are procedural.",
+      "radius_km": 6051.8,
+      "color": "#dab384",
+      "facts": {"Mean radius": "6,051.8 km", "Orbital period": "224.70 days"},
+      "unknown": ["Cloud detail at the current date; the shader is illustrative."],
+      "items": [
+        {"id": "S-VENUS-FACT", "title": "Venus Fact Sheet", "publisher": "NASA Goddard Space Flight Center", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html", "accessed": "2026-12-14", "kind": "measurement", "rights": "Public domain (NASA)"},
+        {"id": "S-VENUS-EPHEM", "title": "JPL approximate planetary elements", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html", "accessed": "2026-12-14", "kind": "ephemeris", "rights": "Public domain (NASA/JPL)"}
+      ]
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "group": "Solar System",
+      "kind": "planet",
+      "summary": "The fourth planet, with a 687-day orbit and a thin carbon-dioxide atmosphere.",
+      "radius_km": 3389.5,
+      "color": "#f68e68",
+      "facts": {"Mean radius": "3,389.5 km", "Orbital period": "686.98 days"},
+      "unknown": ["Surface appearance at the current date; no map is bundled."],
+      "items": [
+        {"id": "S-MARS-FACT", "title": "Mars Fact Sheet", "publisher": "NASA Goddard Space Flight Center", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html", "accessed": "2026-12-14", "kind": "measurement", "rights": "Public domain (NASA)"},
+        {"id": "S-MARS-EPHEM", "title": "JPL approximate planetary elements", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html", "accessed": "2026-12-14", "kind": "ephemeris", "rights": "Public domain (NASA/JPL)"}
+      ]
+    },
+    {
+      "id": "jupiter",
+      "name": "Jupiter",
+      "group": "Solar System",
+      "kind": "planet",
+      "summary": "A gas giant with a 4,333-day orbit. The bands and storm are procedural, not a photograph.",
+      "radius_km": 69911.0,
+      "color": "#eac293",
+      "facts": {"Mean radius": "69,911 km", "Orbital period": "4,332.6 days"},
+      "unknown": ["Storm positions at the current date."],
+      "items": [
+        {"id": "S-JUPITER-FACT", "title": "Jupiter Fact Sheet", "publisher": "NASA Goddard Space Flight Center", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html", "accessed": "2026-12-14", "kind": "measurement", "rights": "Public domain (NASA)"},
+        {"id": "S-JUPITER-EPHEM", "title": "JPL approximate planetary elements", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html", "accessed": "2026-12-14", "kind": "ephemeris", "rights": "Public domain (NASA/JPL)"}
+      ]
+    },
+    {
+      "id": "saturn",
+      "name": "Saturn",
+      "group": "Solar System",
+      "kind": "planet",
+      "summary": "Known for its rings, which span about 2.3 planet radii. The ring pattern here is illustrative.",
+      "radius_km": 58232.0,
+      "color": "#f1d09a",
+      "facts": {"Mean radius": "58,232 km", "Orbital period": "10,759 days"},
+      "unknown": ["Ring particle detail; the procedural ring is not a measurement."],
+      "items": [
+        {"id": "S-SATURN-FACT", "title": "Saturn Fact Sheet", "publisher": "NASA Goddard Space Flight Center", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html", "accessed": "2026-12-14", "kind": "measurement", "rights": "Public domain (NASA)"},
+        {"id": "S-SATURN-EPHEM", "title": "JPL approximate planetary elements", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html", "accessed": "2026-12-14", "kind": "ephemeris", "rights": "Public domain (NASA/JPL)"}
+      ]
+    },
+    {
+      "id": "uranus",
+      "name": "Uranus",
+      "group": "Solar System",
+      "kind": "planet",
+      "summary": "An ice giant tipped on its side.",
+      "radius_km": 25362.0,
+      "color": "#85dedb",
+      "facts": {"Mean radius": "25,362 km", "Orbital period": "30,688 days"},
+      "unknown": ["Surface and cloud detail."],
+      "items": [
+        {"id": "S-URANUS-FACT", "title": "Uranus Fact Sheet", "publisher": "NASA Goddard Space Flight Center", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html", "accessed": "2026-12-14", "kind": "measurement", "rights": "Public domain (NASA)"},
+        {"id": "S-URANUS-EPHEM", "title": "JPL approximate planetary elements", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html", "accessed": "2026-12-14", "kind": "ephemeris", "rights": "Public domain (NASA/JPL)"}
+      ]
+    },
+    {
+      "id": "neptune",
+      "name": "Neptune",
+      "group": "Solar System",
+      "kind": "planet",
+      "summary": "The most distant planet in this model, 30 AU from the Sun.",
+      "radius_km": 24622.0,
+      "color": "#6289ec",
+      "facts": {"Mean radius": "24,622 km", "Orbital period": "60,182 days"},
+      "unknown": ["Surface and cloud detail."],
+      "items": [
+        {"id": "S-NEPTUNE-FACT", "title": "Neptune Fact Sheet", "publisher": "NASA Goddard Space Flight Center", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html", "accessed": "2026-12-14", "kind": "measurement", "rights": "Public domain (NASA)"},
+        {"id": "S-NEPTUNE-EPHEM", "title": "JPL approximate planetary elements", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html", "accessed": "2026-12-14", "kind": "ephemeris", "rights": "Public domain (NASA/JPL)"}
+      ]
+    },
+    {
+      "id": "trappist-1e",
+      "name": "TRAPPIST-1 e",
+      "group": "Exoplanets",
+      "kind": "exoplanet",
+      "summary": "An Earth-size planet in a seven-planet system 40.7 light-years away. We know its size and orbit from transits; we have no image of its surface.",
+      "radius_km": 5861.3,
+      "color": "#f0a6a0",
+      "ra_deg": 346.623,
+      "dec_deg": -5.0414,
+      "distance_ly": 40.7,
+      "frame": "ICRS",
+      "facts": {
+        "Radius": "0.92 +/- 0.013 Earth radii (Agol et al. 2021)",
+        "Orbital period": "6.101013 days",
+        "Semi-major axis": "0.02925 AU",
+        "Equilibrium temperature": "251 K (model-dependent, Gillon et al. 2017)",
+        "Detection method": "Transit",
+        "Host star": "TRAPPIST-1, M8V, 0.0898 solar masses",
+        "Distance": "40.7 light-years"
+      },
+      "unknown": [
+        "Surface appearance: no resolved image exists.",
+        "Atmosphere composition: not established by the pinned records.",
+        "Orbital eccentricity: not set in the pinned slice.",
+        "True radius in km: shown value is converted from Earth radii."
+      ],
+      "items": [
+        {
+          "id": "S-T1E-ARCHIVE",
+          "title": "NASA Exoplanet Archive, Planetary Systems table (pinned slice)",
+          "publisher": "NASA/IPAC Exoplanet Archive",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html",
+          "accessed": "2026-12-14",
+          "kind": "measurement",
+          "rights": "Publicly available NASA/IPAC archive data; cite the archive (DOI 10.26133/NEA12) and the original papers",
+          "note": "Query pinned 2026-12-14. Conflicting literature values are not averaged; the Agol et al. 2021 row supplies radius and period."
+        },
+        {
+          "id": "S-T1E-AGOL",
+          "title": "Refined Masses and Orbits for the Planets Orbiting TRAPPIST-1",
+          "publisher": "Agol et al. 2021, Planetary Science Journal",
+          "url": "https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract",
+          "accessed": "2026-12-14",
+          "kind": "measurement",
+          "rights": "Published paper; follow the publisher's reuse terms",
+          "note": "Radius 0.92 +/- 0.013 Earth radii and period 6.101013 days."
+        },
+        {
+          "id": "S-T1E-GILLON",
+          "title": "Seven temperate terrestrial planets around TRAPPIST-1",
+          "publisher": "Gillon et al. 2017, Nature",
+          "url": "https://ui.adsabs.harvard.edu/abs/2017Natur.542..456G/abstract",
+          "accessed": "2026-12-14",
+          "kind": "measurement",
+          "rights": "Published paper; follow the publisher's reuse terms",
+          "note": "Equilibrium temperature 251 K; model-dependent."
+        },
+        {
+          "id": "S-T1E-DISTANCE",
+          "title": "TRAPPIST-1 e - NASA Exoplanet Catalog",
+          "publisher": "NASA Exoplanet Exploration Program",
+          "url": "https://science.nasa.gov/exoplanet-catalog/trappist-1-e/",
+          "accessed": "2026-12-14",
+          "kind": "measurement",
+          "rights": "Public domain (NASA)",
+          "note": "Distance about 40.7 light-years (12.5 pc). The archive TAP row used for radius and period has sy_dist = null, so the distance is cited separately and labelled approximate."
+        },
+        {
+          "id": "S-T1E-MARKER",
+          "title": "Sky marker for TRAPPIST-1 e (this app)",
+          "publisher": "Universe Workbench",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html",
+          "accessed": "2026-12-14",
+          "kind": "illustration",
+          "rights": "App-generated visual; no observation",
+          "note": "A pink point at the true ICRS direction. It is not a surface and not an image of the planet."
+        }
+      ]
+    },
+    {
+      "id": "m87-star",
+      "name": "M87* black hole",
+      "group": "Black holes",
+      "kind": "blackhole",
+      "summary": "The supermassive black hole at the centre of M87, 16.8 Mpc away. The EHT image is a 1.3 mm radio reconstruction; the 3D view is a Schwarzschild model with an artistic disk.",
+      "radius_km": 19190000000.0,
+      "color": "#ffb36b",
+      "ra_deg": 187.70593,
+      "dec_deg": 12.39112,
+      "distance_ly": 54800000.0,
+      "frame": "ICRS",
+      "model": "schwarzschild",
+      "facts": {
+        "Mass": "6.5 +/- 0.7 billion solar masses (EHT 2019)",
+        "Distance": "16.8 +/- 0.8 Mpc (EHT 2019)",
+        "Emission-ring diameter": "42 +/- 3 microarcseconds (EHT 2019); the shadow is the dark centre",
+        "Observation wavelength": "1.3 mm radio",
+        "Model in this lab": "Non-spinning Schwarzschild; no MHD or radiative transfer",
+        "Schwarzschild radius": "about 1.9e10 km (from the stated mass)"
+      },
+      "unknown": [
+        "The true disk structure: the rendered disk is an artistic visualization.",
+        "Black-hole spin: not modelled in this first release.",
+        "Emission physics: no magnetohydrodynamic simulation is run."
+      ],
+      "items": [
+        {
+          "id": "S-M87-EHT-IMAGE",
+          "title": "M87* first shadow image (false-colour reconstruction)",
+          "publisher": "EHT Collaboration / ESO",
+          "url": "https://www.eso.org/public/images/eso1907a/",
+          "accessed": "2026-12-14",
+          "kind": "reconstruction",
+          "rights": "CC BY 4.0 (ESO/EHT Collaboration)",
+          "asset": "eht-m87-2019.jpg",
+          "note": "Interferometric reconstruction at 1.3 mm. The 42 microarcsecond figure is the emission-ring diameter, not the shadow diameter. False colour; brightness is not the visible-light sky."
+        },
+        {
+          "id": "S-M87-EHT-PAPER",
+          "title": "First M87 Event Horizon Telescope Results I: The Shadow of the Supermassive Black Hole",
+          "publisher": "EHT Collaboration, Astrophysical Journal Letters 875, L1 (2019)",
+          "url": "https://doi.org/10.3847/2041-8213/ab0ec7",
+          "accessed": "2026-12-14",
+          "kind": "measurement",
+          "rights": "Open-access paper; follow the publisher's reuse terms",
+          "note": "Mass 6.5 +/- 0.7 billion solar masses, distance 16.8 +/- 0.8 Mpc, and the 42 +/- 3 microarcsecond emission-ring diameter. The shadow is the dark centre."
+        },
+        {
+          "id": "S-M87-MODEL",
+          "title": "Schwarzschild ray integration (this app)",
+          "publisher": "Universe Workbench",
+          "url": "https://arxiv.org/abs/gr-qc/9712019",
+          "accessed": "2026-12-14",
+          "kind": "simulation",
+          "rights": "App code under the project licence; method from the cited lecture notes",
+          "note": "The CPU integrator is validated against closed forms. The screen lens shader is an approximation and is labelled so."
+        },
+        {
+          "id": "S-M87-DISK",
+          "title": "Artistic accretion disk and lens display (this app)",
+          "publisher": "Universe Workbench",
+          "url": "https://arxiv.org/abs/gr-qc/9712019",
+          "accessed": "2026-12-14",
+          "kind": "illustration",
+          "rights": "App-generated visual; method cited",
+          "note": "The glowing disk is an artistic visualization. It is not a magnetohydrodynamic simulation and not a fit to the EHT image."
+        }
+      ]
+    }
+  ]
+}

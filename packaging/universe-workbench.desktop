@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Universe Workbench
+Comment=Native sky atlas, JPL ephemeris player and black-hole lab
+Exec=@DEST@/run.sh
+Icon=@DEST@/packaging/icon.svg
+Terminal=false
+Categories=Science;Education;Astronomy;
+StartupNotify=true

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "earth-to-black-hole",
+  "title": "Earth to a Black Hole",
+  "description": "Five stops from the night side of Earth to the shadow of M87*. Every caption and every source card works offline and without a language model.",
+  "created": "2026-12-14",
+  "frame": "ECL-J2000 heliocentric; ICRS directions for deep sky",
+  "stops": [
+    {
+      "id": "earth-night",
+      "title": "1. Earth at night",
+      "object": "earth",
+      "duration_s": 20,
+      "caption": "City lights trace where people live. This is a 2012 composite, not a live camera. The orbit under us uses JPL's approximate elements.",
+      "narration": "We start above the night side of Earth. The bright threads are city lights, assembled from 2012 satellite data. The map is a composite, so treat it as a portrait of human geography, not a current photograph. Earth's radius is 6,371 kilometres, and the orbit model is valid from 1800 to 2050.",
+      "camera": {"mode": "orbit", "distance_m": 26000000, "yaw": 0.18, "pitch": 0.05, "fov": 55},
+      "time": {"jd": 2461040.5, "rate": "Real time", "paused": true},
+      "scale": "physical",
+      "sources": ["S-EARTH-NIGHT", "S-EARTH-FACT", "S-EARTH-EPHEM"]
+    },
+    {
+      "id": "moon-pass",
+      "title": "2. Past the Moon",
+      "object": "moon",
+      "duration_s": 22,
+      "caption": "The Moon is 384,400 km away, about 30 Earth diameters. It keeps one face toward us. Its far side is not dark; we simply never see it from home.",
+      "narration": "We pass the Moon at a distance of 384,400 kilometres. One face always points at Earth, so the far side was unknown until spacecraft photographed it. The map here is a static lunar mosaic. The Moon has almost no atmosphere, so its surface is sharp and airless.",
+      "camera": {"mode": "orbit", "distance_m": 8200000, "yaw": -2.96, "pitch": 0.05, "fov": 50},
+      "time": {"jd": 2461041.5, "rate": "1 hour/s", "paused": true},
+      "scale": "physical",
+      "sources": ["S-MOON-MAP", "S-MOON-FACT", "S-MOON-EPHEM"]
+    },
+    {
+      "id": "solar-system",
+      "title": "3. The Solar System in time",
+      "object": "sun",
+      "duration_s": 24,
+      "caption": "Now the whole system. Change the time rate and watch the planets move. Distances are compressed in exploration scale; switch to physical scale to see how empty space is.",
+      "narration": "The camera pulls back to the Sun. Press space to pause, or change the time rate. These positions come from JPL's approximate planetary elements, valid from 1800 to 2050. Outside that window the clock stops instead of guessing. Exploration scale compresses distances so every planet stays reachable; physical scale shows the true, mostly empty distances.",
+      "camera": {"mode": "orbit", "distance_m": 1600000000000, "yaw": 0.6, "pitch": 0.55, "fov": 60},
+      "time": {"jd": 2461041.5, "rate": "30 days/s", "paused": false},
+      "scale": "exploration",
+      "sources": ["S-SUN-FACT", "S-SUN-EPHEM"]
+    },
+    {
+      "id": "trappist-1e",
+      "title": "4. A documented exoplanet",
+      "object": "trappist-1e",
+      "duration_s": 26,
+      "caption": "TRAPPIST-1 e is Earth-size, 40.7 light-years away. Transits give its radius and orbit. The pink marker is a direction in the sky, not a picture of the planet.",
+      "narration": "TRAPPIST-1 e orbits a small red star every 6.1 days. Astronomers found it because the star dimmed slightly as the planet crossed in front. That transit gives a radius of about 0.92 Earth radii; it says nothing about the surface. No telescope has resolved this planet. Its equilibrium temperature is a model estimate, about 251 kelvin. The marker keeps the true sky direction, and its distance is compressed for the camera. The distance of about 40.7 light-years is cited separately because the archive row used for the radius does not carry a distance.",
+      "camera": {"mode": "orbit", "distance_m": 900000000000000, "yaw": 1.15, "pitch": 0.12, "fov": 50},
+      "time": {"jd": 2461041.5, "rate": "Real time", "paused": true},
+      "scale": "exploration",
+      "sources": ["S-T1E-ARCHIVE", "S-T1E-AGOL", "S-T1E-GILLON", "S-T1E-DISTANCE", "S-T1E-MARKER"]
+    },
+    {
+      "id": "black-hole-lab",
+      "title": "5. The black-hole lab",
+      "object": "m87-star",
+      "duration_s": 30,
+      "caption": "Right: the 2019 EHT image of M87*. Left: a non-spinning model with an artistic disk. The image is data at 1.3 mm; the model is a teaching tool, not a fit to that image.",
+      "narration": "This is the Event Horizon Telescope image of M87*, made at a wavelength of 1.3 millimetres. The bright ring is about 42 microarcseconds across; the dark centre is the shadow. Our 3D view is a different thing: a non-spinning Schwarzschild model with a disk drawn for clarity. It is not a fit to the image and it does not simulate magnetized gas. The validated numbers are the horizon at one Schwarzschild radius, the photon sphere at one and a half, and the critical impact parameter at 2.598. Use the wheel to change the camera distance, and press L to switch the lens approximation on or off. The ring you see is a visual approximation, not a numerical geodesic solution.",
+      "camera": {"mode": "orbit", "distance_m": 40000000000, "yaw": 0.4, "pitch": 0.16, "fov": 55},
+      "time": {"jd": 2461041.5, "rate": "Real time", "paused": true},
+      "scale": "physical",
+      "lensing": true,
+      "blackhole": {"distance_rs": 26.0, "lensing": true, "show_horizon": true, "show_photon": true},
+      "sources": ["S-M87-EHT-IMAGE", "S-M87-EHT-PAPER", "S-M87-MODEL", "S-M87-DISK"]
+    }
+  ]
+}
