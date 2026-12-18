@@ -67,7 +67,6 @@ object `TRAPPIST-1 e`. Values used:
 | Semi-major axis | 0.02925 AU | Archive row |
 | Equilibrium temperature | 251 K | Gillon et al. 2017; model-dependent |
 | Detection method | Transit | Archive |
-| Distance | 40.7 ly | Archive / literature |
 | Eccentricity | unknown in the pinned slice | not filled |
 | Distance | 40.7 ly (12.5 pc), approximate | separate NASA Exoplanet Catalog item; TAP row has `sy_dist = null` |
 | Atmosphere, surface | unknown | no resolved data |

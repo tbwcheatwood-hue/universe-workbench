@@ -3,7 +3,7 @@
   "pinned": {
     "created": "2026-12-14",
     "note": "Offline starter pack. Every item carries its own access date, rights statement and content kind. High-resolution downloads are opt-in and are not part of this pack.",
-    "ephemeris": "JPL approximate planetary elements (1800-2050) and an abridged Meeus lunar theory, checked against four JPL Horizons vector samples stored in data/horizons/."
+    "ephemeris": "JPL approximate planetary elements (1800-2050) and an abridged Meeus lunar theory, checked against eight JPL Horizons vector samples stored in data/horizons/."
   },
   "objects": [
     {

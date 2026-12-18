@@ -100,10 +100,17 @@ def _solve_eccentric(mean_anomaly: float, e: float) -> float:
 
 
 def _elements(name: str, jd_tdb: float):
+    """a, e, i, mean anomaly, argument of perihelion, node.
+
+    The JPL table gives the longitude of perihelion.  The in-plane rotation
+    needs the argument of perihelion, w = longitude - node, so the node is not
+    applied twice (Earth has node 0, which hid this for every other planet).
+    """
     base, rate = ELEMENTS[name]
     t = (jd_tdb - J2000_JD) / 36_525.0
     a, e, inc, lon, peri, node = [b + r * t for b, r in zip(base, rate)]
-    return a, e, radians(inc), radians(((lon - peri + 180) % 360) - 180), radians(peri), radians(node)
+    return (a, e, radians(inc), radians(((lon - peri + 180) % 360) - 180),
+            radians(peri - node), radians(node))
 
 
 def planet_position_au(name: str, jd_tdb: float) -> tuple[float, float, float]:

@@ -4,12 +4,14 @@ set -eu
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PREFIX=${PREFIX:-$HOME/.local}
 DEST="$PREFIX/share/universe-workbench"
-mkdir -p "$DEST" "$PREFIX/bin" "$PREFIX/share/applications"
+mkdir -p "$DEST" "$PREFIX/bin" "$PREFIX/share/applications" \
+    "$PREFIX/share/icons/hicolor/scalable/apps"
 echo "Installing to $DEST"
 # Copy the source without the local environment or caches.
 (cd "$SRC" && tar --exclude=.git --exclude=.venv --exclude=__pycache__ --exclude=dist --exclude='*.pyc' -cf - .) \
     | (cd "$DEST" && tar -xf -)
-chmod +x "$DEST/setup.sh" "$DEST/run.sh" "$DEST/packaging/"*.sh
+chmod +x "$DEST/setup.sh" "$DEST/run.sh" "$DEST/run.py" "$DEST/packaging/"*.sh
+cp "$DEST/packaging/icon.svg" "$PREFIX/share/icons/hicolor/scalable/apps/universe-workbench.svg"
 "$DEST/setup.sh" >/dev/null
 cat > "$PREFIX/bin/universe-workbench" <<EOF
 #!/bin/sh

@@ -35,7 +35,7 @@ from workbench.render.shaders import (
     STAR_VERT, SUN_FRAG,
 )
 from workbench.timebase import RATES, Clock, format_jd, format_utc, jd_from_utc
-from workbench.tour import DEFAULT_TOUR, Director, load_tour
+from workbench.tour import DEFAULT_TOUR, Director, effective_lensing, load_tour
 from workbench.units import AU_M, format_distance
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -93,6 +93,16 @@ def parse_color(code):
         return (0.7, 0.8, 1.0)
 
 
+def orbits_visible(mode: str, distance: float) -> bool:
+    """Solar orbit lines belong only to the Solar System view."""
+    return mode == "solar" and float(distance) > 5.0e8
+
+
+def tour_start_index(start_stop: int) -> int:
+    """Convert the one-based CLI stop number to the zero-based tour index."""
+    return max(0, int(start_stop) - 1)
+
+
 class Workbench(pyglet.window.Window):
     def __init__(self, catalog: Catalog, tour, width=1600, height=900,
                  budget_mb=512, start_stop=0):
@@ -105,6 +115,7 @@ class Workbench(pyglet.window.Window):
         self.director = Director(tour)
         self.tour_active = False
         self.tour_paused = False
+        self._paused_before_explore = False
         self.narrator_text = ""
         self.narrator_status = ""
         self.ai_asked = False
@@ -150,7 +161,7 @@ class Workbench(pyglet.window.Window):
         self._eht_asset()
         self._apply_record(self.selected, instant=True)
         if start_stop:
-            self.start_tour(max(0, start_stop - 1))
+            self.start_tour(tour_start_index(start_stop))
         pyglet.clock.schedule_interval(self.update, 1 / 60)
         print(f"Workbench GL {gl.gl_info.get_version()} | {gl.gl_info.get_renderer()} | "
               f"textures {self.texture_bytes / 1048576:.1f} MiB", flush=True)
@@ -318,7 +329,8 @@ class Workbench(pyglet.window.Window):
         if record.kind == "blackhole":
             return 4.0, 160.0
         if record.group == "Solar System":
-            return 1.0e5, 2.0e16
+            radius_m = (record.radius_km or 6371.0) * 1000.0
+            return sc.minimum_camera_distance(radius_m), 2.0e16
         return 1.0e13, 1.0e19
 
     def _default_distance(self, record):
@@ -371,9 +383,30 @@ class Workbench(pyglet.window.Window):
             self.scale_blend = self.scale_target
         self.status = f"{mode.title()} scale."
 
+    def _enter_explore(self):
+        """Freeze the tour without losing the user's paused/playing state."""
+        if not self.tour_active or self.director.exploring:
+            return False
+        self._paused_before_explore = self.tour_paused
+        self.director.explore()
+        self.tour_paused = True
+        self.status = "Exploring. Press E to return to the tour."
+        return True
+
+    def _return_from_explore(self):
+        if not self.director.exploring:
+            return False
+        paused = self._paused_before_explore
+        stop = self.director.return_to_tour()
+        self.apply_stop(stop, instant=False)
+        self.tour_paused = paused
+        self.director.playing = not paused
+        return True
+
     def start_tour(self, index=0):
         self.tour_active = True
         self.tour_paused = False
+        self._paused_before_explore = False
         stop = self.director.start(index)
         self.apply_stop(stop)
         self.status = f"Tour: {self.tour.title}"
@@ -387,10 +420,11 @@ class Workbench(pyglet.window.Window):
         except Exception:
             pass
         if record.kind == "blackhole":
-            self.bh["lensing"] = bool(stop.blackhole.get("lensing", True))
+            self.bh["lensing"] = effective_lensing(stop)
             self.bh["show_horizon"] = bool(stop.blackhole.get("show_horizon", True))
             self.bh["show_photon"] = bool(stop.blackhole.get("show_photon", True))
-            self.bh["distance_rs"] = float(stop.blackhole.get("distance_rs", 26.0))
+            self.bh["distance_rs"] = float(stop.camera.get(
+                "distance_rs", stop.blackhole.get("distance_rs", 26.0)))
         self._set_scale(stop.scale, instant=instant)
         # Leave free flight before the keyframe is applied; otherwise the
         # camera's fly->orbit transition overwrites the stop's distance.
@@ -487,7 +521,7 @@ class Workbench(pyglet.window.Window):
         far = max(1.0e18 if self.mode == "deep" else 1.0e13, eye_distance * 100.0)
         proj = self.camera.projection(aspect, near, far)
         transform = sc.SceneTransform(self.focus_position_m, self.scale_mode, self.scale_blend)
-        if self.camera.distance > 5.0e8:
+        if orbits_visible(self.mode, self.camera.distance):
             self._draw_orbits(transform, view, proj)
         if self.mode == "deep":
             self._draw_deep(transform, view, proj)
@@ -518,7 +552,8 @@ class Workbench(pyglet.window.Window):
             if body.id == "sun":
                 mesh = self.sun_sphere_low if screen_px < 18 else self.sun_sphere
                 self._sphere(self.prog_sun, mesh, rel, radius, sun_dir,
-                             None, False, 0, spin=0.0, view=view, proj=proj)
+                             None, False, 0, spin=0.0, view=view, proj=proj,
+                             base_color=body.color)
             else:
                 spin = self._spin(body.id)
                 texture = self._texture(body.texture)
@@ -526,7 +561,8 @@ class Workbench(pyglet.window.Window):
                     2 if body.id in ("pluto",) else 0)
                 mesh = self.sphere_low if screen_px < 18 else self.sphere
                 self._sphere(self.prog_planet, mesh, rel, radius, sun_dir,
-                             texture, body.night_map, kind, spin=spin, view=view, proj=proj)
+                             texture, body.night_map, kind, spin=spin, view=view, proj=proj,
+                             base_color=body.color)
         if any(marker_sizes):
             self.planet_markers.position[:] = marker_positions
             self.planet_markers.color[:] = marker_colors
@@ -550,13 +586,14 @@ class Workbench(pyglet.window.Window):
         days = self.clock.jd - 2451545.0
         return (days * 24.0 / hours) * 0.35 % TAU
 
-    def _sphere(self, prog, mesh, rel, radius, sun_dir, texture, night, kind, *, spin, view, proj):
+    def _sphere(self, prog, mesh, rel, radius, sun_dir, texture, night, kind, *, spin, view, proj,
+                base_color):
         prog.use()
         model = multiply(translation(rel), multiply(rotation_y(spin), scaling(radius)))
         prog["u_model"] = model
         prog["u_view"] = view
         prog["u_proj"] = proj
-        prog["u_base"] = parse_color(self.selected.color)
+        prog["u_base"] = base_color
         prog["u_sun_dir"] = sun_dir
         prog["u_eye"] = (0.0, 0.0, 0.0)
         prog["u_time"] = self.time_if_any()
@@ -670,6 +707,7 @@ class Workbench(pyglet.window.Window):
         gl.glDisable(gl.GL_DEPTH_TEST)
         gl.glEnable(gl.GL_BLEND)
         gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
+        self.lbl_hud.width = max(120, w - 36)
         self.scrim.width = min(560, w * 0.62)
         self.scrim.height = 96
         self.scrim.x, self.scrim.y = 0, h - 96
@@ -811,7 +849,8 @@ class Workbench(pyglet.window.Window):
 
     def _draw_sources(self):
         w, h = self.width, self.height
-        panel = pyglet.shapes.Rectangle(0, 0, min(700, w * 0.52), h, color=(4, 8, 16))
+        panel_w = min(700, w * 0.52)
+        panel = pyglet.shapes.Rectangle(0, 0, panel_w, h, color=(4, 8, 16))
         panel.opacity = 250
         panel.draw()
         items = list(self.selected.items)
@@ -833,7 +872,7 @@ class Workbench(pyglet.window.Window):
         self.lbl_drawer.text = ("\n".join(shown)
                                 + f"\n\nTab / Esc: close{scroll}  ({self.drawer_scroll + 1}-{min(len(lines), self.drawer_scroll + rows)} of {len(lines)})")
         self.lbl_drawer.x, self.lbl_drawer.y = 24, h - 24
-        self.lbl_drawer.width = min(660, w * 0.50)
+        self.lbl_drawer.width = max(120, panel_w - 48)
         self.lbl_drawer.draw()
 
     def _draw_search(self):
@@ -888,9 +927,7 @@ class Workbench(pyglet.window.Window):
             self.camera.look(dx, dy)
         else:
             self.camera.orbit(-dx, dy)
-        if self.tour_active and not self.director.exploring:
-            self.director.explore()
-            self.status = "Exploring. Press E to return to the tour."
+        self._enter_explore()
 
     def on_mouse_scroll(self, x, y, dx, dy):
         if self.mode == "blackhole":
@@ -898,15 +935,29 @@ class Workbench(pyglet.window.Window):
             self.camera.distance_goal = self.bh["distance_rs"]
         else:
             self.camera.zoom(1.15 ** dy)
-        if self.tour_active and not self.director.exploring:
-            self.director.explore()
+        self._enter_explore()
+
+    def _escape_action(self):
+        if self.sources_open:
+            return "sources"
+        if self.show_ai:
+            return "ai"
+        if self.show_debug:
+            return "debug"
+        return "close"
 
     def on_key_press(self, symbol, mods):
         shift = bool(mods & key.MOD_SHIFT)
         if self.searching:
             if symbol == key.ENTER:
                 if self.search_results:
-                    self._apply_record(self.search_results[0], instant=False)
+                    # A search is an exploration: keep the stop for return.
+                    if self.tour_active:
+                        self._enter_explore()
+                    was_flying = self.camera.mode == "fly"
+                    if was_flying:
+                        self.camera.set_mode("orbit")
+                    self._apply_record(self.search_results[0], instant=was_flying)
                 self.searching = False
             elif symbol == key.ESCAPE:
                 self.searching = False
@@ -919,10 +970,13 @@ class Workbench(pyglet.window.Window):
             self.drawer_scroll = max(0, self.drawer_scroll + step)
             return
         if symbol == key.ESCAPE:
-            if self.sources_open:
+            action = self._escape_action()
+            if action == "sources":
                 self.sources_open = False
-            elif self.show_ai:
+            elif action == "ai":
                 self.show_ai = False
+            elif action == "debug":
+                self.show_debug = False
             else:
                 self.close()
         elif symbol == key.TAB:
@@ -953,11 +1007,9 @@ class Workbench(pyglet.window.Window):
         elif symbol == key.E:
             if self.tour_active:
                 if self.director.exploring:
-                    stop = self.director.return_to_tour()
-                    self.apply_stop(stop, instant=False)
+                    self._return_from_explore()
                 else:
-                    self.director.explore()
-                    self.status = "Exploring. Press E to return."
+                    self._enter_explore()
         elif symbol == key.S:
             if self.camera.mode == "fly":
                 self.keys.add("s")
@@ -974,7 +1026,7 @@ class Workbench(pyglet.window.Window):
                 self.camera.speed_multiplier = 1.0
                 self.camera.set_mode("fly")
             if self.tour_active:
-                self.director.explore()
+                self._enter_explore()
         elif symbol == key.R:
             self.camera.set_pose(0.55, 0.12, self.camera.distance_goal, instant=False)
         elif symbol == key.L and self.mode == "blackhole":
@@ -1014,8 +1066,11 @@ class Workbench(pyglet.window.Window):
         provider = os.environ.get("WORKBENCH_AI_PROVIDER", "LM Studio")
         model = os.environ.get("WORKBENCH_AI_MODEL", "")
         if not model:
+            self.narrator_text = (self.director.scripted_text() if self.tour_active
+                                  else self.selected.summary)
             self.narrator_status = ("No local narrator configured. Set WORKBENCH_AI_MODEL after starting "
-                                    "LM Studio or Ollama. Scripted narration still works.")
+                                    "LM Studio or Ollama. Showing scripted narration.")
+            self.show_ai = False
             self.status = self.narrator_status
             return
         record = self.selected
@@ -1090,7 +1145,7 @@ def main(argv=None):
     if "--debug" in argv:
         app.show_debug = True
     if "--tour-run" in argv:
-        app.start_tour(start_stop)
+        app.start_tour(tour_start_index(start_stop))
     if smoke:
         print("GL", gl.gl_info.get_version(), gl.gl_info.get_renderer(), flush=True)
 

@@ -44,6 +44,40 @@ class HorizonsAgreement(unittest.TestCase):
             self.assertLess(error_km, 400.0, f"{stem or 2026}: {error_km:.0f} km")
 
 
+class PlanetPositions(unittest.TestCase):
+    """Regression: the JPL table gives the longitude of perihelion, but the
+    orbit rotation needs the argument of perihelion (longitude - node).  With
+    the node dropped, every planet except Earth (node 0) sat at the wrong
+    longitude -- Mars was two hours of right ascension away at J2000."""
+
+    def test_earth_position_is_unchanged(self):
+        x, y, z = ephemeris.planet_position_au("earth", 2_451_545.0)
+        self.assertAlmostEqual(x, -0.177171, places=5)
+        self.assertAlmostEqual(y, 0.967214, places=5)
+        self.assertAlmostEqual(z, 0.0, places=5)
+
+    def test_jupiter_heliocentric_longitude_at_j2000(self):
+        position = ephemeris.planet_position_au("jupiter", 2_451_545.0)
+        longitude, latitude, radius = ephemeris.of_date_lon_lat_deg(position)
+        self.assertAlmostEqual(longitude, 36.38, delta=0.2)
+        self.assertAlmostEqual(latitude, -1.17, delta=0.2)
+        self.assertAlmostEqual(radius, 4.97, delta=0.1)
+
+    def test_geocentric_mars_matches_the_j2000_sky(self):
+        # Mars on 2000-01-01 12:00 UTC stood near RA 22h 02m, Dec -13.2 deg.
+        mars = ephemeris.planet_position_au("mars", 2_451_545.0)
+        earth = ephemeris.earth_center_au(2_451_545.0)
+        gx, gy, gz = (m - e for m, e in zip(mars, earth))
+        obliquity = math.radians(23.4392911)
+        ey = gy * math.cos(obliquity) - gz * math.sin(obliquity)
+        ez = gy * math.sin(obliquity) + gz * math.cos(obliquity)
+        ra_hours = math.degrees(math.atan2(ey, gx)) % 360.0 / 15.0
+        dec_deg = math.degrees(math.asin(ez / math.sqrt(gx * gx + ey * ey + ez * ez)))
+        self.assertAlmostEqual(ra_hours, 22.04, delta=0.08)
+        self.assertAlmostEqual(dec_deg, -13.2, delta=0.4)
+        self.assertAlmostEqual(math.sqrt(gx * gx + ey * ey + ez * ez), 1.85, delta=0.02)
+
+
 class Coverage(unittest.TestCase):
     def test_refuses_to_extrapolate(self):
         with self.assertRaises(ephemeris.EphemerisError):

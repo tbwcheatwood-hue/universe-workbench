@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -68,11 +69,18 @@ class Catalog:
             self.by_id[record.id] = record
 
     def _parse(self, raw: dict) -> ObjectRecord:
+        if not isinstance(raw, dict):
+            raise CatalogError("Each object record must be a JSON object.")
         required = ("id", "name", "group", "kind", "summary")
         missing = [key for key in required if not str(raw.get(key, "")).strip()]
         if missing:
             raise CatalogError(f"Object record misses {missing}.")
-        items = [item_from_dict(entry) for entry in raw.get("items", [])]
+        items_raw = raw.get("items", [])
+        if not isinstance(items_raw, list):
+            raise CatalogError(f"{raw['id']}: items must be a list.")
+        if any(not isinstance(entry, dict) for entry in items_raw):
+            raise CatalogError(f"{raw['id']}: every evidence item must be an object.")
+        items = [item_from_dict(entry) for entry in items_raw]
         if not items:
             raise CatalogError(f"{raw['id']}: at least one evidence item is required.")
         seen_items: set[str] = set()
@@ -88,9 +96,15 @@ class Catalog:
             if entry.asset and not (assets / entry.asset).is_file():
                 raise CatalogError(f"{entry.id}: asset {entry.asset!r} is missing from assets/images.")
         known = seen_items
-        for source in raw.get("facts", {}).values():
+        facts = raw.get("facts", {})
+        if not isinstance(facts, dict):
+            raise CatalogError(f"{raw['id']}: facts must be an object.")
+        for source in facts.values():
             if isinstance(source, dict) and source.get("item") and source["item"] not in known:
                 raise CatalogError(f"{raw['id']}: fact points at missing item {source['item']!r}.")
+        unknown_raw = raw.get("unknown", [])
+        if not isinstance(unknown_raw, list):
+            raise CatalogError(f"{raw['id']}: unknown must be a list.")
         radius = raw.get("radius_km")
         try:
             radius_value = None if radius in (None, "") else float(radius)
@@ -99,6 +113,21 @@ class Catalog:
             distance = None if raw.get("distance_ly") is None else float(raw["distance_ly"])
         except (TypeError, ValueError):
             raise CatalogError(f"{raw['id']}: radius and sky values must be numbers.") from None
+        if radius_value is not None and (not math.isfinite(radius_value) or radius_value <= 0.0):
+            raise CatalogError(f"{raw['id']}: radius_km must be a positive finite number.")
+        if (ra is None) != (dec is None):
+            raise CatalogError(f"{raw['id']}: ra_deg and dec_deg must be given together.")
+        if ra is not None and not (math.isfinite(ra) and math.isfinite(dec)
+                                   and 0.0 <= ra < 360.0 and -90.0 <= dec <= 90.0):
+            raise CatalogError(f"{raw['id']}: sky direction is out of range.")
+        if distance is not None and (not math.isfinite(distance) or distance < 0.0):
+            raise CatalogError(f"{raw['id']}: distance_ly must be a finite non-negative number.")
+        texture = str(raw["texture"]).strip() if raw.get("texture") else None
+        if texture:
+            if "/" in texture or "\\" in texture:
+                raise CatalogError(f"{raw['id']}: texture must be a bare file name in assets/images.")
+            if not (assets / texture).is_file():
+                raise CatalogError(f"{raw['id']}: texture {texture!r} is missing from assets/images.")
         return ObjectRecord(
             id=str(raw["id"]).strip(),
             name=str(raw["name"]).strip(),
@@ -106,11 +135,11 @@ class Catalog:
             kind=str(raw["kind"]).strip().lower(),
             summary=str(raw["summary"]).strip(),
             items=items,
-            facts=dict(raw.get("facts", {})),
-            unknown=[str(v) for v in raw.get("unknown", [])],
+            facts=dict(facts),
+            unknown=[str(v) for v in unknown_raw],
             radius_km=radius_value,
             color=str(raw.get("color", "#8fb7ff")),
-            texture=raw.get("texture"),
+            texture=texture,
             ra_deg=ra,
             dec_deg=dec,
             distance_ly=distance,

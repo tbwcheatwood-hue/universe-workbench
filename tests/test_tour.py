@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from workbench.catalog import Catalog
-from workbench.tour import DEFAULT_TOUR, Director, TourError, load_tour
+from workbench.tour import DEFAULT_TOUR, Director, TourError, effective_lensing, load_tour
 
 
 class TourProject(unittest.TestCase):
@@ -37,6 +37,52 @@ class TourProject(unittest.TestCase):
         with self.assertRaises(TourError):
             load_tour(path, self.catalog)
         Path(path).unlink()
+
+    def _load_modified(self, mutate):
+        raw = json.loads(Path(DEFAULT_TOUR).read_text(encoding="utf-8"))
+        mutate(raw)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+            json.dump(raw, handle)
+            path = handle.name
+        self.addCleanup(Path(path).unlink)
+        return load_tour(path, self.catalog)
+
+    def test_follow_camera_is_rejected(self):
+        def mutate(raw):
+            raw["stops"][0]["camera"]["mode"] = "follow"
+        with self.assertRaises(TourError):
+            self._load_modified(mutate)
+
+    def test_black_hole_camera_does_not_require_distance_m(self):
+        project = self._load_modified(
+            lambda raw: raw["stops"][-1]["camera"].pop("distance_m"))
+        self.assertEqual(project.stops[-1].blackhole["distance_rs"], 26.0)
+
+    def test_black_hole_camera_accepts_rs(self):
+        project = self._load_modified(
+            lambda raw: raw["stops"][-1]["camera"].__setitem__("distance_rs", 12.0))
+        self.assertEqual(project.stops[-1].camera["distance_rs"], 12.0)
+
+    def test_sources_must_be_a_list(self):
+        with self.assertRaises(TourError):
+            self._load_modified(
+                lambda raw: raw["stops"][0].__setitem__("sources", "S-EARTH-NIGHT"))
+
+    def test_top_level_lensing_is_validated_and_used(self):
+        def top_level_only(raw):
+            raw["stops"][-1].pop("blackhole", None)
+            raw["stops"][-1]["lensing"] = False
+        project = self._load_modified(top_level_only)
+        self.assertFalse(effective_lensing(project.stops[-1]))
+        with self.assertRaises(TourError):
+            self._load_modified(
+                lambda raw: raw["stops"][-1].__setitem__("lensing", "no"))
+
+    def test_unknown_black_hole_key_is_rejected(self):
+        def mutate(raw):
+            raw["stops"][-1]["blackhole"]["show_photon_sphere"] = True
+        with self.assertRaises(TourError):
+            self._load_modified(mutate)
 
     def test_untrusted_numbers_are_rejected(self):
         for mutate in (
@@ -100,6 +146,15 @@ class DirectorPlayback(unittest.TestCase):
     def test_next_wraps(self):
         self.director.start(len(self.director.tour.stops) - 1)
         self.assertEqual(self.director.next().id, "earth-night")
+        self.assertTrue(self.director.playing)
+
+    def test_next_after_finish_resumes(self):
+        self.director.start(len(self.director.tour.stops) - 1)
+        self.director.advance(1000.0)
+        self.assertFalse(self.director.playing)
+        self.director.next()
+        self.assertTrue(self.director.playing)
+        self.assertEqual(self.director.advance(1000.0).id, "moon-pass")
 
 
 if __name__ == "__main__":

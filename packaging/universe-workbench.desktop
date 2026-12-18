@@ -2,8 +2,8 @@
 Type=Application
 Name=Universe Workbench
 Comment=Native sky atlas, JPL ephemeris player and black-hole lab
-Exec=@DEST@/run.sh
-Icon=@DEST@/packaging/icon.svg
+Exec="@DEST@/run.sh"
+Icon=universe-workbench
 Terminal=false
-Categories=Science;Education;Astronomy;
+Categories=Science;Astronomy;
 StartupNotify=true

@@ -205,7 +205,11 @@ def source_guard(reply: str, record: ObjectRecord) -> str:
     A host match is not enough: an invented path on a real domain still looks
     like a source.  The UI shows the object's own cards instead.
     """
-    return re.sub(r"https?://[^\s)]+", "[link removed: use the Sources drawer]", reply)
+    return re.sub(
+        r"(?i)(?:\b(?:https?|ftp|file)://|\bwww\.)[^\s)]+",
+        "[link removed: use the Sources drawer]",
+        reply,
+    )
 
 
 __all__ = [

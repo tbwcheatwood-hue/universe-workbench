@@ -36,6 +36,16 @@ class Damping(unittest.TestCase):
         self.assertGreater(camera.target[0], 0.0)
         self.assertLess(camera.target[0], 1.0e9)
 
+    def test_leaving_fly_mode_keeps_the_eye_in_place(self):
+        camera = Camera()
+        camera.focus((0.0, 0.0, 0.0), 10.0, instant=True)
+        camera.set_pose(0.0, 0.0, 10.0, 55.0, instant=True)
+        before = camera.eye()
+        camera.set_mode("fly")
+        camera.set_mode("orbit")
+        after = camera.eye()
+        self.assertAlmostEqual(math.dist(before, after), 0.0, places=6)
+
     def test_zoom_is_bounded(self):
         camera = Camera(min_distance=4.0, max_distance=100.0)
         camera.distance = camera.distance_goal = 26.0

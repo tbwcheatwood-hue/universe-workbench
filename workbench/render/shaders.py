@@ -59,7 +59,7 @@ void main() {
         albedo = texture(u_diffuse, v_uv).rgb;
     }
     if (u_night_map == 1) {
-        float night = smoothstep(0.35, -0.15, dot(n, light));
+        float night = 1.0 - smoothstep(-0.15, 0.35, dot(n, light));
         vec3 lights = texture(u_diffuse, v_uv).rgb;
         vec3 col = albedo * 0.035 + lights * (0.12 + 1.55 * night);
         float limb = 0.55 + 0.45 * max(dot(n, view), 0.0);
@@ -201,7 +201,7 @@ float stars(vec3 d) {
     uv *= 42.0;
     vec2 cell = floor(uv);
     float h = hash21(cell);
-    float star = step(0.985, h) * smoothstep(0.16, 0.0, length(fract(uv) - 0.5));
+    float star = step(0.985, h) * (1.0 - smoothstep(0.0, 0.16, length(fract(uv) - 0.5)));
     return star * (0.6 + 0.8 * hash21(cell + 3.1));
 }
 

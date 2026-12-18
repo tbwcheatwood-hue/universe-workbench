@@ -58,8 +58,12 @@ class Item:
             raise ProvenanceError(f"{self.id}: rights statement is required.")
         if not _valid_date(self.accessed):
             raise ProvenanceError(f"{self.id}: access date must be ISO YYYY-MM-DD and not in the future.")
-        parts = urlsplit(self.url)
-        if parts.scheme != "https" or not parts.hostname:
+        try:
+            parts = urlsplit(self.url)
+            hostname = parts.hostname
+        except ValueError:
+            raise ProvenanceError(f"{self.id}: source URL is malformed.") from None
+        if parts.scheme != "https" or not hostname:
             raise ProvenanceError(f"{self.id}: source URL must be https.")
         if self.asset and ("/" in self.asset or "\\" in self.asset):
             raise ProvenanceError(f"{self.id}: asset must be a bare file name in assets/images.")
@@ -77,6 +81,8 @@ class Item:
 
 
 def item_from_dict(raw: dict) -> Item:
+    if not isinstance(raw, dict):
+        raise ProvenanceError("Each evidence item must be a JSON object.")
     return Item(
         id=str(raw.get("id", "")).strip(),
         title=str(raw.get("title", "")).strip(),

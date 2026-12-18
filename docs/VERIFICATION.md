@@ -24,17 +24,21 @@ string above; it does not claim that `--gpu 1` moved the context.
 ./.venv/bin/python -m unittest discover -s tests -v
 ```
 
-Result: **61 tests, OK**, about 0.17 s. Coverage:
+Result: **96 tests, OK**, about 0.25 s. Coverage:
 
-- Earth and Moon against four pinned JPL Horizons vectors;
+- Earth and Moon against eight pinned JPL Horizons vectors;
 - ray capture threshold by bisection; weak-field deflection; shadow angle;
   clock rate; Schwarzschild radius;
 - catalogue and evidence validation (rights, access date, https, kind);
 - tour route, source references, coverage rejection, pause/explore/resume;
-- clock bounds and rate reversal;
-- scale continuity, camera up/orientation, star-size clamp, LOD selection,
-  marker directions;
-- offline narrator error path, proposal filtering, source guard.
+- tour camera modes, black-hole camera distance, source-list validation;
+- clock bounds, rate reversal, non-finite rejection, and the last UTC second
+  inside the TDB bound;
+- scale continuity, camera up/orientation, fly-mode exit, body colours,
+  star-size clamp, LOD selection, marker directions;
+- shader edge order, packaging and launcher checks;
+- offline narrator error path, scripted fallback, proposal filtering, source
+  guard.
 
 Measured ephemeris differences from Horizons:
 

@@ -27,9 +27,11 @@ class OptionalNarrator(unittest.TestCase):
         self.assertNotIn("imaginary-planet", ids)
 
     def test_source_guard_removes_all_links(self):
-        text = "See https://invented.example/paper and https://exoplanetarchive.ipac.caltech.edu/fake-path"
+        text = ("See https://invented.example/paper, ftp://files.example/x, "
+                "file:///etc/passwd and www.invented.example")
         cleaned = ai.source_guard(text, self.record)
-        self.assertNotIn("http", cleaned)
+        for marker in ("http", "ftp://", "file://", "www."):
+            self.assertNotIn(marker, cleaned)
         self.assertIn("Sources drawer", cleaned)
 
     def test_scripted_text_never_needs_the_model(self):

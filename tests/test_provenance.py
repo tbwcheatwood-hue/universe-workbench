@@ -52,6 +52,30 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(self.catalog.search("trapp")[0].id, "trappist-1e")
         self.assertEqual(self.catalog.search("m87")[0].id, "m87-star")
 
+    def _catalog_with(self, mutate):
+        import json, tempfile
+        raw = json.loads((ROOT / "workbench" / "data" / "objects.json").read_text(encoding="utf-8"))
+        mutate(raw)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+            json.dump(raw, handle)
+            path = handle.name
+        self.addCleanup(Path(path).unlink)
+        return Catalog(path)
+
+    def test_non_object_record_is_rejected(self):
+        with self.assertRaises(CatalogError):
+            self._catalog_with(lambda raw: raw["objects"].__setitem__(0, []))
+
+    def test_texture_path_traversal_is_rejected(self):
+        with self.assertRaises(CatalogError):
+            self._catalog_with(lambda raw: raw["objects"][0].__setitem__("texture", "../earth-night.jpg"))
+
+    def test_unpaired_sky_direction_is_rejected(self):
+        def mutate(raw):
+            raw["objects"][0]["ra_deg"] = 10.0
+        with self.assertRaises(CatalogError):
+            self._catalog_with(mutate)
+
 
 class StrictItems(unittest.TestCase):
     def test_missing_rights_is_rejected(self):
@@ -66,6 +90,11 @@ class StrictItems(unittest.TestCase):
 
     def test_unknown_kind_is_rejected(self):
         item = Item("X", "T", "P", "https://example.org", "2026-12-14", "photo", "PD")
+        with self.assertRaises(ProvenanceError):
+            item.validate()
+
+    def test_malformed_url_is_rejected(self):
+        item = Item("X", "T", "P", "https://[", "2026-12-14", "observation", "PD")
         with self.assertRaises(ProvenanceError):
             item.validate()
 

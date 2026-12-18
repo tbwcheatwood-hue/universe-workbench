@@ -110,6 +110,9 @@ class Camera:
             self.distance_goal = max(self.min_distance, self._saved_distance)
             self.target_goal = self.eye_ahead()
             self.target = self.target_goal
+            # Keep the eye where it was.  With distance still 0 the eye would
+            # jump to the look-ahead point before the orbit distance eased in.
+            self.distance = self.distance_goal
         self.mode = mode
 
     def set_mode(self, mode: str) -> None:

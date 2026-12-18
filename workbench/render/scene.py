@@ -146,6 +146,11 @@ def marker_size_px(kind: str) -> float:
     return {"exoplanet": 12.0, "galaxy": 16.0, "nebula": 14.0, "blackhole": 18.0}.get(kind, 9.0)
 
 
+def minimum_camera_distance(radius_m: float) -> float:
+    """Closest useful orbit distance: outside the body, never below 100 km."""
+    return max(1.0e5, float(radius_m) * 1.1)
+
+
 def screen_radius_px(radius_m: float, distance_m: float, fov_deg: float, height_px: int) -> float:
     distance = max(1e-9, float(distance_m))
     return (height_px * float(radius_m)) / (2.0 * distance * math.tan(math.radians(fov_deg) / 2.0))
@@ -175,7 +180,7 @@ def path_offsets(points_m, transform: SceneTransform):
 
 __all__ = [
     "RenderBody", "SceneTransform", "rgb", "to_world", "compress", "relative", "solar_bodies",
-    "planet_orbit_m", "deep_position", "lod_for_screen_radius", "star_point_size",
+    "planet_orbit_m", "deep_position", "lod_for_screen_radius", "minimum_camera_distance", "star_point_size",
     "marker_size_px", "screen_radius_px", "label_above_px", "path_offsets",
     "SCALE_COMPRESSION_M", "DEEP_SCALE_M",
 ]

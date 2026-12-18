@@ -240,9 +240,10 @@ cd universe-workbench
 ./run.py --smoke --screenshot /tmp/shot.png --delay 2   # needs a display
 ```
 
-61 tests cover the ephemeris samples, lensing limits, provenance rules, tour
-loading and resume, time bounds, scale continuity, camera orientation, star
-size clamping, and the offline narrator fallback. See [`docs/VERIFICATION.md`](docs/VERIFICATION.md)
+96 tests cover the ephemeris samples, lensing limits, provenance rules, tour
+loading and resume, tour camera/source validation, time bounds and the UTC/TDB
+end boundary, scale continuity, camera orientation and fly-mode exit, star size
+clamping, shader edge order, packaging, and the offline narrator fallback. See [`docs/VERIFICATION.md`](docs/VERIFICATION.md)
 for the recorded results.
 
 ## Project layout
@@ -267,7 +268,7 @@ universe-workbench/
 │   │   └── shaders.py      sphere, star, marker and lens shaders
 │   └── data/               objects, tours, Horizons samples, exoplanet slice
 ├── assets/images/          Earth, Moon and EHT textures
-├── tests/                  61 unittest checks
+├── tests/                  96 unittest checks
 ├── docs/                   data notes, verification and screenshots
 └── packaging/              tarball, desktop entry, icon and Linux installer
 ```

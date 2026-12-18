@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from workbench import timebase
+from workbench import ephemeris, timebase
 from workbench.units import J2000_JD
 
 
@@ -45,6 +45,22 @@ class ClockBounds(unittest.TestCase):
     def test_bad_rate(self):
         with self.assertRaises(timebase.TimeError):
             timebase.Clock().set_rate_label("warp 9")
+
+    def test_non_finite_clock_values_are_rejected(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(timebase.TimeError):
+                timebase.Clock(jd=value)
+        clock = timebase.Clock()
+        clock.paused = False
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(timebase.TimeError):
+                clock.advance(value)
+
+    def test_last_clock_second_is_inside_the_ephemeris(self):
+        clock = timebase.Clock(jd=timebase.jd_from_utc(timebase.COVERAGE_END))
+        self.assertLessEqual(clock.jd_tdb, ephemeris.COVERAGE_JD[1])
+        # This is the call the renderer makes every frame at the boundary.
+        ephemeris.heliocentric_au("earth", clock.jd_tdb)
 
 
 if __name__ == "__main__":

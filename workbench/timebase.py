@@ -1,8 +1,8 @@
 """Simulation time: UTC display, TDB export, bounded playback and scrubbing.
 
-The app clock is UTC.  Ephemeris code receives TDB with a fixed, documented
-offset.  The offset is too small to matter for the approximate elements, but
-it is recorded instead of silently dropped.
+The app clock is UTC.  Ephemeris code receives TDB with a tabulated,
+documented offset.  The offset is too small to matter for the approximate
+elements, but it is recorded instead of silently dropped.
 """
 from __future__ import annotations
 
@@ -14,7 +14,11 @@ from workbench.units import J2000_JD
 UTC = timezone.utc
 J2000_EPOCH = datetime(2000, 1, 1, 12, tzinfo=UTC)
 COVERAGE_START = datetime(1800, 1, 1, tzinfo=UTC)
-COVERAGE_END = datetime(2050, 12, 31, 23, 59, 59, tzinfo=UTC)
+# The ephemeris is bounded in TDB, but the clock is UTC.  At 2050 the Delta T
+# offset is about 80 s, so 23:59:59 UTC would convert to 2051-01-01 TDB and
+# leave the published table.  Stop at 23:58:39 UTC instead: the TDB value is
+# still inside the inclusive bound and the clock never asks for extrapolation.
+COVERAGE_END = datetime(2050, 12, 31, 23, 58, 39, tzinfo=UTC)
 
 # Label, days of simulated time per real second.
 RATES = (
@@ -109,6 +113,8 @@ class Clock:
     def __init__(self, jd: float | None = None, rate_index: int = 4):
         self.start_jd = jd_from_utc(COVERAGE_START)
         self.end_jd = jd_from_utc(COVERAGE_END)
+        if jd is not None and not isfinite(jd):
+            raise TimeError("Julian date must be finite.")
         self.jd = self.start_jd if jd is None else float(jd)
         self.rate_index = max(0, min(len(RATES) - 1, int(rate_index)))
         self.paused = True
@@ -152,6 +158,8 @@ class Clock:
         return self.set_jd(self.jd + float(days))
 
     def advance(self, real_seconds: float) -> bool:
+        if not isfinite(real_seconds):
+            raise TimeError("Elapsed time must be finite.")
         if self.paused or real_seconds <= 0:
             return False
         before = self.jd

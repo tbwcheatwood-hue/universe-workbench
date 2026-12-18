@@ -15,7 +15,7 @@ from workbench.timebase import RATES, TimeError, jd_from_utc, COVERAGE_START, CO
 TOUR_DIR = Path(__file__).resolve().parent / "data" / "tours"
 DEFAULT_TOUR = TOUR_DIR / "earth_to_black_hole.json"
 SCALES = ("physical", "exploration")
-CAMERA_MODES = ("orbit", "cinematic", "follow")
+CAMERA_MODES = ("orbit", "cinematic")
 
 
 class TourError(ValueError):
@@ -42,6 +42,15 @@ class Stop:
 
     def jd(self) -> float:
         return float(self.time.get("jd", jd_from_utc(COVERAGE_START)))
+
+
+def effective_lensing(stop: Stop) -> bool:
+    """Black-hole lensing flag, accepting the legacy top-level key."""
+    if "lensing" in stop.blackhole:
+        return bool(stop.blackhole["lensing"])
+    if stop.lensing is not None:
+        return bool(stop.lensing)
+    return True
 
 
 @dataclass(frozen=True)
@@ -107,14 +116,26 @@ def load_tour(path: Path | str, catalog: Catalog) -> TourProject:
         except CatalogError as exc:
             raise TourError(f"Stop {stop_id}: {exc}") from None
         known = {item.id for item in record.items}
-        sources = tuple(str(item) for item in row["sources"])
+        sources_raw = row["sources"]
+        if not isinstance(sources_raw, (list, tuple)) or any(
+                not isinstance(item, str) for item in sources_raw):
+            raise TourError(f"Stop {stop_id}: sources must be a list of source ids.")
+        sources = tuple(sources_raw)
         missing = [source for source in sources if source not in known]
         if missing:
             raise TourError(f"Stop {stop_id} points at sources {missing} that {record.name} does not have.")
         camera = row["camera"]
         if not isinstance(camera, dict):
             raise TourError(f"Stop {stop_id} needs a camera object.")
-        _number(camera.get("distance_m", 0), "camera distance_m", stop_id, 1.0)
+        if record.kind == "blackhole":
+            # The app uses the black-hole distance in r_s.  A camera distance_m
+            # is accepted for backwards compatibility but is not required.
+            if "distance_rs" in camera:
+                _number(camera["distance_rs"], "camera distance_rs", stop_id, 4.0, 160.0)
+            if "distance_m" in camera:
+                _number(camera["distance_m"], "camera distance_m", stop_id, 1.0)
+        else:
+            _number(camera.get("distance_m", 0), "camera distance_m", stop_id, 1.0)
         if camera.get("fov") is not None:
             _number(camera["fov"], "camera fov", stop_id, 25.0, 85.0)
         cam_mode = str(camera.get("mode", "orbit"))
@@ -132,11 +153,16 @@ def load_tour(path: Path | str, catalog: Catalog) -> TourProject:
         if scale not in SCALES:
             raise TourError(f"Stop {stop_id} has unknown scale {scale!r}.")
         duration = _number(row.get("duration_s", 18), "duration_s", stop_id, 2.0, 600.0)
+        if row.get("lensing") is not None and not isinstance(row["lensing"], bool):
+            raise TourError(f"Stop {stop_id}: lensing must be true or false.")
         blackhole = row.get("blackhole") or {}
         if not isinstance(blackhole, dict):
             raise TourError(f"Stop {stop_id}: blackhole must be an object.")
         if blackhole and record.kind != "blackhole":
             raise TourError(f"Stop {stop_id} sets black-hole controls on a non-black-hole object.")
+        unknown_blackhole = set(blackhole) - {"distance_rs", "lensing", "show_horizon", "show_photon"}
+        if unknown_blackhole:
+            raise TourError(f"Stop {stop_id}: unknown black-hole keys {sorted(unknown_blackhole)}.")
         for key in ("lensing", "show_horizon", "show_photon"):
             if key in blackhole and not isinstance(blackhole[key], bool):
                 raise TourError(f"Stop {stop_id}: {key} must be true or false.")
@@ -210,6 +236,8 @@ class Director:
         self.elapsed = 0.0
         self.finished = False
         self.exploring = False
+        # Re-entering after the final stop must not leave playback frozen.
+        self.playing = True
         return self.stop
 
     def next(self) -> Stop:
@@ -251,6 +279,6 @@ def discover_tours(directory: Path = TOUR_DIR) -> list[Path]:
 
 
 __all__ = [
-    "TourError", "Stop", "TourProject", "Director", "load_tour", "discover_tours",
+    "TourError", "Stop", "TourProject", "Director", "effective_lensing", "load_tour", "discover_tours",
     "DEFAULT_TOUR", "SCALES", "CAMERA_MODES",
 ]

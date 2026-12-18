@@ -72,6 +72,17 @@ class SpritesAndMarkers(unittest.TestCase):
         self.assertLess(low[0], high[0])
         self.assertLess(low[1], high[1])
 
+    def test_minimum_camera_distance_is_outside_the_body(self):
+        earth_radius = 6.371e6
+        self.assertGreater(sc.minimum_camera_distance(earth_radius), earth_radius)
+        self.assertGreaterEqual(sc.minimum_camera_distance(1.0), 1.0e5)
+
+    def test_solar_bodies_use_their_own_colors(self):
+        catalog = Catalog()
+        bodies = {body.id: body for body in sc.solar_bodies(2461041.5, catalog)}
+        self.assertNotEqual(bodies["earth"].color, bodies["mars"].color)
+        self.assertEqual(bodies["earth"].color, sc.rgb(catalog.get("earth").color))
+
     def test_screen_radius_uses_distance(self):
         near = sc.screen_radius_px(6.371e6, 2.6e7, 55.0, 900)
         far = sc.screen_radius_px(6.371e6, 2.6e8, 55.0, 900)
